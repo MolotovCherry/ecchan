@@ -1921,20 +1921,34 @@ PluginComponent {
                                                         }
                                                     }
 
-                                                    DankVerticalSlider {
-                                                        id: curveSlider
+                                                    Item {
                                                         Layout.fillHeight: true
+                                                        Layout.alignment: Qt.AlignHCenter
+                                                        // wider than the slider, to space the curve points out
+                                                        implicitWidth: 48
 
-                                                        unit: fanTab.item.unit
-                                                        minimum: fanTab.item.min
-                                                        maximum: fanTab.item.max
-                                                        showValue: false
+                                                        // DSlider has no vertical mode, so rotate it like dux does for its OSD
+                                                        DSlider {
+                                                            id: curveSlider
+                                                            anchors.centerIn: parent
+                                                            width: parent.height
+                                                            rotation: -90
+                                                            // mirroring would put the minimum at the top
+                                                            LayoutMirroring.enabled: false
 
-                                                        onSliderDragFinished: value => sliderRoot.set(value)
+                                                            size: "xs"
+                                                            unit: fanTab.item.unit
+                                                            minimum: fanTab.item.min
+                                                            maximum: fanTab.item.max
+                                                            showValue: false
 
-                                                        Binding on value {
-                                                            value: sliderRoot.value
-                                                            when: !curveSlider.pressed
+                                                            onSliderDragFinished: value => sliderRoot.set(value)
+
+                                                            Binding on value {
+                                                                value: sliderRoot.value
+                                                                when: !curveSlider.isDragging
+                                                                restoreMode: Binding.RestoreNone
+                                                            }
                                                         }
                                                     }
                                                 }
