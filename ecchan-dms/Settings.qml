@@ -1,19 +1,18 @@
 import QtQuick
-import Quickshell
 import qs.Modules.Plugins
+
+import "./Services"
 
 PluginSettings {
     id: root
     pluginId: "ecchan"
 
-    property string socket: Quickshell.env("ECCHAN_SOCK") || "/run/ecchan.sock"
-
     StringSetting {
         settingKey: "socket"
         label: "Socket"
         description: "Path to ecchan server socket"
-        placeholder: root.socket
-        defaultValue: root.socket
+        placeholder: Data.defaultSocket
+        defaultValue: Data.defaultSocket
     }
 
     StringSetting {

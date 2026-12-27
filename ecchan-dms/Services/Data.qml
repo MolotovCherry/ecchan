@@ -1,9 +1,12 @@
 pragma Singleton
 
 import QtQml
+import Quickshell
 
 QtObject {
     id: root
+
+    readonly property string defaultSocket: Quickshell.env("ECCHAN_SOCK") || "/run/ecchan.sock"
 
     property int currentTab: 0
 

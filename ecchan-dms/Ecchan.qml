@@ -21,6 +21,35 @@ PluginComponent {
         EcchanClient.disconnect();
     }
 
+    // A widget added after the plugin loaded never sees pluginLoaded
+    onPluginServiceChanged: {
+        const loaded = root.pluginService?.isPluginLoaded(root.layerNamespacePlugin) ?? false;
+        if (loaded && Data.profiles.length === 0) {
+            root._loadAll();
+        }
+    }
+
+    function _loadAll() {
+        EcchanClient.path = root._loadPluginData("socket", Data.defaultSocket);
+        if (EcchanClient.path !== "") {
+            EcchanClient.connect();
+        }
+
+        Data.selectedProfile = root._loadPluginState("selectedProfile", 0);
+        Data.selectedProfileChanged();
+
+        Data.defaults = root._loadPluginState("defaults", {});
+        Data.defaultsChanged();
+
+        Data.profiles = root._loadPluginState("profiles", [
+            {
+                name: "Default",
+                state: {}
+            }
+        ]);
+        Data.profilesChanged();
+    }
+
     Connections {
         target: root.pluginService
 
@@ -29,7 +58,7 @@ PluginComponent {
                 return;
             }
 
-            const socket = root._loadPluginData("socket", "");
+            const socket = root._loadPluginData("socket", Data.defaultSocket);
 
             const shouldDisconnect = socket !== EcchanClient.path;
             const shouldReconnect = shouldDisconnect && socket !== "";
@@ -57,24 +86,7 @@ PluginComponent {
                 return;
             }
 
-            EcchanClient.path = root._loadPluginData("socket", "");
-            if (EcchanClient.path !== "") {
-                EcchanClient.connect();
-            }
-
-            Data.selectedProfile = root._loadPluginData("selectedProfile", 0);
-            Data.selectedProfileChanged();
-
-            Data.defaults = root._loadPluginData("defaults", {});
-            Data.defaultsChanged();
-
-            Data.profiles = root._loadPluginData("profiles", [
-                {
-                    name: "Default",
-                    state: {}
-                }
-            ]);
-            Data.profilesChanged();
+            root._loadAll();
         }
     }
 
@@ -207,7 +219,7 @@ PluginComponent {
             Data.profilesModel = Data.profiles.map(item => item.name);
 
             if (root.pluginService) {
-                _savePluginData("profiles", Data.profiles);
+                _savePluginState("profiles", Data.profiles);
             }
 
             Data.profileChanged();
@@ -215,7 +227,7 @@ PluginComponent {
 
         function onSelectedProfileChanged() {
             if (root.pluginService) {
-                _savePluginData("selectedProfile", Data.selectedProfile);
+                _savePluginState("selectedProfile", Data.selectedProfile);
             }
 
             Data.profileChanged();
@@ -223,7 +235,7 @@ PluginComponent {
 
         function onDefaultsChanged() {
             if (root.pluginService) {
-                _savePluginData("defaults", Data.defaults);
+                _savePluginState("defaults", Data.defaults);
             }
 
             Data.profileChanged();
@@ -236,8 +248,21 @@ PluginComponent {
         return root.pluginService.loadPluginData(root.layerNamespacePlugin, key, defaultValue);
     }
 
-    function _savePluginData(key, value) {
-        root.pluginService.savePluginData(root.layerNamespacePlugin, key, value);
+    // Profiles and factory curves live in plugin state, because "Reset to default" wipes the settings
+
+    function _loadPluginState(key, defaultValue) {
+        const state = root.pluginService.loadPluginState(root.layerNamespacePlugin, key, undefined);
+        if (state !== undefined) {
+            return state;
+        }
+
+        // older versions kept these in the settings
+        const old = _loadPluginData(key, undefined);
+        return old === undefined ? defaultValue : JSON.parse(JSON.stringify(old));
+    }
+
+    function _savePluginState(key, value) {
+        root.pluginService.savePluginState(root.layerNamespacePlugin, key, value);
     }
 
     function _getGlobalVar(key, defaultValue) {
