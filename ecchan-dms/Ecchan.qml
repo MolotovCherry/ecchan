@@ -11,6 +11,7 @@ import qs.Services
 import "./Services"
 import "./Widgets"
 import "./Helpers"
+import "./Helpers/ProfileState.js" as ProfileState
 
 PluginComponent {
     id: root
@@ -97,15 +98,22 @@ PluginComponent {
             const finished = !state;
 
             if (finished) {
+                // no EC access (e.g. ec_sys isn't loaded), so every value is a placeholder.
+                // saving them would overwrite the profile and write zeros to the EC next time
+                if (EcchanClient.fwVersion === "") {
+                    console.warn("ecchan: no EC access, leaving profiles untouched");
+                    return;
+                }
+
                 // if they don't exist, we want to save the default fan curves on
                 // the very very first startup so we can revert
                 // this must be done before the first apply is done
                 root.saveDefaults();
 
-                EcchanClient.apply(Data.profile.state);
+                EcchanClient.apply(ProfileState.clean(Data.profile.state));
                 EcchanClient.callLater(() => {
                     Data.blocked = false;
-                    Data.profile.state = EcchanClient.serialize();
+                    Data.profile.state = root.readState();
                     profileWriteTimer.restart();
 
                     if (Data.init) {
@@ -167,25 +175,23 @@ PluginComponent {
     }
 
     function saveDefaults() {
-        // https://stackoverflow.com/a/32108184/9423933
-        let isEmpty = true;
-        for (var prop in Data.defaults) {
-            if (Object.prototype.hasOwnProperty.call(Data.defaults, prop)) {
-                isEmpty = false;
-                break;
-            }
-        }
+        const current = {};
+        ProfileState.curveKeys.forEach(key => current[key] = EcchanClient[key]);
 
-        if (isEmpty) {
-            Data.defaults = {
-                cpuFanCurveWmi2: EcchanClient.cpuFanCurveWmi2,
-                cpuTempCurveWmi2: EcchanClient.cpuTempCurveWmi2,
-                cpuHysteresisCurveWmi2: EcchanClient.cpuHysteresisCurveWmi2,
-                gpuFanCurveWmi2: EcchanClient.gpuFanCurveWmi2,
-                gpuTempCurveWmi2: EcchanClient.gpuTempCurveWmi2,
-                gpuHysteresisCurveWmi2: EcchanClient.gpuHysteresisCurveWmi2
-            };
-        }
+        // only fills in what's missing or was never read
+        Data.defaults = ProfileState.withCurves(Data.defaults, current);
+    }
+
+    // The EC's current state, but with the profile's own curves, since the EC only has those in Advanced mode
+    function readState() {
+        const state = ProfileState.clean(EcchanClient.serialize());
+        const saved = ProfileState.clean(Data.profile.state);
+        ProfileState.curveKeys.forEach(key => {
+            if (saved[key] != null) {
+                state[key] = saved[key];
+            }
+        });
+        return state;
     }
 
     Timer {
@@ -194,20 +200,7 @@ PluginComponent {
         repeat: false
         triggeredOnStart: false
         onTriggered: {
-            const state = EcchanClient.serialize();
-
-            // we want to always keep our custom curves rather than overwriting them when serializing
-            const curveKeys = [
-                "cpuFanCurveWmi2", "cpuTempCurveWmi2", "cpuHysteresisCurveWmi2",
-                "gpuFanCurveWmi2", "gpuTempCurveWmi2", "gpuHysteresisCurveWmi2"
-            ];
-            curveKeys.forEach(key => {
-                if (Data.profile.state && Data.profile.state[key] != null) {
-                    state[key] = Data.profile.state[key];
-                }
-            });
-
-            Data.profile.state = state;
+            Data.profile.state = root.readState();
             Data.profilesChanged();
         }
     }
@@ -251,14 +244,7 @@ PluginComponent {
     // Profiles and factory curves live in plugin state, because "Reset to default" wipes the settings
 
     function _loadPluginState(key, defaultValue) {
-        const state = root.pluginService.loadPluginState(root.layerNamespacePlugin, key, undefined);
-        if (state !== undefined) {
-            return state;
-        }
-
-        // older versions kept these in the settings
-        const old = _loadPluginData(key, undefined);
-        return old === undefined ? defaultValue : JSON.parse(JSON.stringify(old));
+        return root.pluginService.loadPluginState(root.layerNamespacePlugin, key, defaultValue);
     }
 
     function _savePluginState(key, value) {
@@ -598,16 +584,12 @@ PluginComponent {
                                 // when switching profiles DO NOT set custom curves UNLESS
                                 // fanMode is at advanced
                                 if (state.fanMode !== "Advanced") {
-                                    const curveKeys = [
-                                        "cpuFanCurveWmi2", "cpuTempCurveWmi2", "cpuHysteresisCurveWmi2",
-                                        "gpuFanCurveWmi2", "gpuTempCurveWmi2", "gpuHysteresisCurveWmi2"
-                                    ];
-                                    curveKeys.forEach(key => {
+                                    ProfileState.curveKeys.forEach(key => {
                                         state[key] = Data.defaults[key];
                                     });
                                 }
 
-                                EcchanClient.apply(state);
+                                EcchanClient.apply(ProfileState.clean(state));
 
                                 EcchanClient.callLater(() => {
                                     // only visibly apply profile once api calls have finished
@@ -1643,7 +1625,7 @@ PluginComponent {
                                             setNodes(curves);
                                         }
 
-                                        readonly property var curves: Data.profile.state[item.key]
+                                        readonly property var curves: Data.profile.state[item.key] ?? EcchanClient[item.key]
                                         readonly property var item: model[currentIndex] || modelConfig[0]
                                         property int n1: curves[0]
                                         property int n2: curves[1]

@@ -3,8 +3,8 @@ import QtQml
 /**
  * Hold refs on a refcounted service while `active`, and release only what was taken.
  *
- * Popout content can be created hidden or visible depending on the dux version, so
- * calling removeRef() from a plain onVisibleChanged can drop refs owned by someone else.
+ * Popout content is created hidden and can be destroyed while open, so calling
+ * removeRef() from a plain onVisibleChanged can drop refs owned by someone else.
  */
 QtObject {
     id: root
