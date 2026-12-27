@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import qs.Modules.Plugins
 import qs.Services
 
@@ -257,7 +257,7 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     name: "memory"
                     size: root.iconSize
                     color: {
@@ -287,7 +287,7 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     visible: EcchanClient.hasDgpu
                     name: "developer_board"
                     size: root.iconSize
@@ -319,7 +319,7 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     name: "mode_fan"
                     size: root.iconSize
                     color: {
@@ -377,7 +377,7 @@ PluginComponent {
                 spacing: Theme.spacingXS
 
                 // shift mode
-                DankIcon {
+                DIcon {
                     visible: EcchanClient.shiftModeSupported
                     name: {
                         switch (EcchanClient.shiftMode) {
@@ -401,7 +401,7 @@ PluginComponent {
                 }
 
                 // super battery
-                DankIcon {
+                DIcon {
                     visible: EcchanClient.superBattery
                     name: "battery_android_bolt"
                     size: root.iconSize
@@ -410,7 +410,7 @@ PluginComponent {
                 }
 
                 // fan mode
-                DankIcon {
+                DIcon {
                     visible: EcchanClient.fanModeSupported
                     name: {
                         switch (EcchanClient.fanMode) {
@@ -432,7 +432,7 @@ PluginComponent {
                 }
 
                 // cooler boost
-                DankIcon {
+                DIcon {
                     visible: EcchanClient.coolerBoostSupported
                     name: EcchanClient.coolerBoost ? "mode_cool" : "mode_cool_off"
                     size: root.iconSize
@@ -447,7 +447,7 @@ PluginComponent {
         Column {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DIcon {
                 name: "memory"
                 size: root.iconSize
                 color: Theme.surfaceText
@@ -486,7 +486,7 @@ PluginComponent {
                         Layout.fillWidth: true
                         spacing: Theme.spacingXS
 
-                        DankIcon {
+                        DIcon {
                             id: memIcon
                             name: "memory"
                             size: Theme.iconSizeLarge - 6
@@ -531,7 +531,7 @@ PluginComponent {
                             color: Theme.surfaceText
                         }
 
-                        DankIcon {
+                        DIcon {
                             Layout.preferredWidth: 20
                             Layout.preferredHeight: 20
 
@@ -668,7 +668,7 @@ PluginComponent {
                                         anchors.centerIn: parent
                                         spacing: Theme.spacingXS
 
-                                        DankIcon {
+                                        DIcon {
                                             name: row.icon
                                             size: Theme.iconSize - 2
                                             color: Data.currentTab === row.index ? Theme.primary : Theme.surfaceText
@@ -920,7 +920,7 @@ PluginComponent {
                                             Row {
                                                 spacing: Theme.spacingXS
 
-                                                DankIcon {
+                                                DIcon {
                                                     id: modeFanIcon
                                                     name: "mode_fan"
                                                     size: Theme.iconSize
@@ -1240,7 +1240,7 @@ PluginComponent {
                                                 spacing: Theme.spacingXS
                                                 Layout.fillWidth: true
 
-                                                DankIcon {
+                                                DIcon {
                                                     id: cardInfoIcon
                                                     visible: description != null && description.length > 0
                                                     name: "info"
@@ -1443,7 +1443,7 @@ PluginComponent {
                                                     wrapMode: Text.WordWrap
                                                 }
 
-                                                DankToggle {
+                                                DToggle {
                                                     id: toggleItem
                                                     enabled: EcchanClient.shiftMode === id
                                                     description: "Eco"
@@ -1758,7 +1758,7 @@ PluginComponent {
                                             Layout.fillWidth: true
                                             Layout.fillHeight: true
 
-                                            DankButton {
+                                            DButton {
                                                 width: 30
                                                 height: 30
                                                 anchors.left: parent.left
@@ -1768,7 +1768,7 @@ PluginComponent {
 
                                                 onClicked: fanTab.resetNodes()
 
-                                                DankIcon {
+                                                DIcon {
                                                     anchors.centerIn: parent
                                                     name: "refresh"
                                                     color: Theme.surfaceText

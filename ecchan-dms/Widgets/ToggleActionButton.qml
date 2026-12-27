@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 
 Item {
     id: root
@@ -31,7 +31,7 @@ Item {
 
         anchors.fill: parent
 
-        DankButton {
+        DButton {
             id: actionBtn
             Layout.fillWidth: true
             iconName: root.iconName
@@ -42,7 +42,7 @@ Item {
 
             onClicked: root.clicked()
 
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: root.iconName
                 size: root.iconSize

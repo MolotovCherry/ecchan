@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 
 FocusScope {
     id: tabBar
@@ -129,7 +129,7 @@ FocusScope {
                     anchors.centerIn: parent
                     spacing: Theme.spacingXS
 
-                    DankIcon {
+                    DIcon {
                         name: modelData.icon || ""
                         anchors.horizontalCenter: parent.horizontalCenter
                         size: Theme.iconSize
@@ -162,7 +162,7 @@ FocusScope {
                     }
                 }
 
-                DankRipple {
+                DRipple {
                     id: tabRipple
                     cornerRadius: Theme.cornerRadius
                 }
