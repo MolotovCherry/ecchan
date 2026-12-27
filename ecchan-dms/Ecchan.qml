@@ -717,10 +717,6 @@ PluginComponent {
                         RowLayout {
                             id: page1
 
-                            // first load doesn't fire onVisibleChanged
-                            // which removes refs that were already added
-                            Component.onCompleted: page1.visibleChanged()
-
                             visible: Data.currentTab === 0
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -740,17 +736,16 @@ PluginComponent {
                                     implicitHeight: 180
                                     implicitWidth: 180
 
-                                    Connections {
-                                        target: page1
-                                        function onVisibleChanged() {
-                                            if (page1.visible) {
-                                                Update.addRef(["cpuRtTemp"]);
-                                                DgopService.addRef(["cpu"]);
-                                            } else {
-                                                Update.removeRef(["cpuRtTemp"]);
-                                                DgopService.removeRef(["cpu"]);
-                                            }
-                                        }
+                                    HeldRef {
+                                        service: Update
+                                        names: ["cpuRtTemp"]
+                                        active: page1.visible
+                                    }
+
+                                    HeldRef {
+                                        service: DgopService
+                                        names: ["cpu"]
+                                        active: page1.visible
                                     }
 
                                     CircleGauge {
@@ -781,24 +776,11 @@ PluginComponent {
                                     implicitWidth: 180
 
                                     visible: EcchanClient.hasDgpu
-                                    property bool isUtilization: false
 
-                                    Connections {
-                                        target: page1
-                                        function onVisibleChanged() {
-                                            const refs = ["gpuRtTemp"];
-
-                                            if (Data.gpuPciBusId.length > 0) {
-                                                gpuGauge.isUtilization = true;
-                                                refs.push("gpuUtilizationRates");
-                                            }
-
-                                            if (page1.visible && EcchanClient.hasDgpu) {
-                                                Update.addRef(refs);
-                                            } else {
-                                                Update.removeRef(refs);
-                                            }
-                                        }
+                                    HeldRef {
+                                        service: Update
+                                        names: Data.gpuPciBusId.length > 0 ? ["gpuRtTemp", "gpuUtilizationRates"] : ["gpuRtTemp"]
+                                        active: page1.visible && EcchanClient.hasDgpu
                                     }
 
                                     CircleGauge {
@@ -832,15 +814,10 @@ PluginComponent {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignCenter
 
-                                    Connections {
-                                        target: page1
-                                        function onVisibleChanged() {
-                                            if (page1.visible) {
-                                                DgopService.addRef(["memory"]);
-                                            } else {
-                                                DgopService.removeRef(["memory"]);
-                                            }
-                                        }
+                                    HeldRef {
+                                        service: DgopService
+                                        names: ["memory"]
+                                        active: page1.visible
                                     }
 
                                     CircleGauge {
@@ -871,15 +848,10 @@ PluginComponent {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignCenter
 
-                                    Connections {
-                                        target: page1
-                                        function onVisibleChanged() {
-                                            if (page1.visible) {
-                                                Update.addRef(["gpuMemoryInfo"]);
-                                            } else {
-                                                Update.removeRef(["gpuMemoryInfo"]);
-                                            }
-                                        }
+                                    HeldRef {
+                                        service: Update
+                                        names: ["gpuMemoryInfo"]
+                                        active: page1.visible
                                     }
 
                                     CircleGauge {
@@ -923,30 +895,10 @@ PluginComponent {
                                     Layout.fillHeight: true
                                     Layout.fillWidth: true
 
-                                    Connections {
-                                        target: page1
-                                        function onVisibleChanged() {
-                                            if (page1.visible) {
-                                                let fans = [];
-                                                switch (EcchanClient.fanCount) {
-                                                    case 4:
-                                                        fans.push("fan4Rpm");
-                                                        // fallthrough
-                                                    case 3:
-                                                        fans.push("fan3Rpm");
-                                                        // fallthrough
-                                                    case 2:
-                                                        fans.push("fan2Rpm");
-                                                        // fallthrough
-                                                    case 1:
-                                                        fans.push("fan1Rpm");
-                                                }
-
-                                                Update.addRef(fans);
-                                            } else {
-                                                Update.removeRef(["fan1Rpm", "fan2Rpm", "fan3Rpm", "fan4Rpm"]);
-                                            }
-                                        }
+                                    HeldRef {
+                                        service: Update
+                                        names: ["fan1Rpm", "fan2Rpm", "fan3Rpm", "fan4Rpm"].slice(0, EcchanClient.fanCount)
+                                        active: page1.visible
                                     }
 
                                     StyledRect {
@@ -2225,12 +2177,10 @@ PluginComponent {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
-                            onVisibleChanged: {
-                                if (visible) {
-                                    Update.addRef(["ecDumpPretty"]);
-                                } else {
-                                    Update.removeRef(["ecDumpPretty"]);
-                                }
+                            HeldRef {
+                                service: Update
+                                names: ["ecDumpPretty"]
+                                active: page99.visible
                             }
 
                             StyledRect {
