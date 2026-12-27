@@ -5,24 +5,10 @@ import "../Services"
 QtObject {
     id: root
 
-    property var _c: Connections {
-        target: EcchanClient
-
-        property bool init: true
-
-        function onInitStateChanged(state) {
-            const finished = !state;
-
-            if (finished && init) {
-                init = false;
-                fanTimer.start();
-            }
-        }
-    }
-
     property Timer timer: Timer {
-        id: fanTimer
         interval: 500
+        // Data outlives the pill, so a recreated pill starts right away
+        running: !Data.init
         repeat: true
         triggeredOnStart: true
         onTriggered: root.calc()

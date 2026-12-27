@@ -616,10 +616,14 @@ PluginComponent {
                             }
 
                             onValueAdded: (idx, name) => {
-                                // explicit reassign so signals fire
-                                const clone = Object.assign({}, Data.profile);
+                                // deep copy, otherwise both profiles share one state object.
+                                // there's no profile to copy after deleting the last one
+                                const clone = JSON.parse(JSON.stringify(Data.profile ?? {
+                                    state: {}
+                                }));
                                 clone.name = name;
 
+                                // explicit reassign so signals fire
                                 Data.profiles = [...Data.profiles, clone];
 
                                 Data.selectedProfile = idx;
@@ -891,7 +895,7 @@ PluginComponent {
                                         label: compactMem(used / 1024)
                                         sublabel: "VRAM"
                                         detail: compactMem(info.total / 1024)
-                                        accentColor: percentage > 90 ? Theme.error : (percentage > 70 ? Theme.warning : Theme.secondary)
+                                        accentColor: percentage > 0.9 ? Theme.error : (percentage > 0.7 ? Theme.warning : Theme.secondary)
 
                                         function compactMem(kb) {
                                             if (kb < 1024 * 1024) {
