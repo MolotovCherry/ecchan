@@ -18,8 +18,6 @@ QtObject {
     property int level: 0
 
     function calc() {
-        const inRange = (num, min, max) => num >= min && num <= max;
-
         // use the rpm calculations to get an accurate realtime view
         //
         // these are the "source of truth" calculations for true fan speed percentage.
@@ -44,19 +42,19 @@ QtObject {
             perc = targetFan;
         }
 
-        if (inRange(perc, 0, 35)) {
+        if (perc < 35) {
             level = 1;
             text = "Min";
-        } else if (inRange(perc, 35, 45)) {
+        } else if (perc < 45) {
             level = 2;
             text = "Low";
-        } else if (inRange(perc, 45, 60)) {
+        } else if (perc < 60) {
             level = 3;
             text = "Mid";
-        } else if (inRange(perc, 60, 75)) {
+        } else if (perc < 75) {
             level = 4;
             text = "High";
-        } else if (inRange(perc, 75, 150)) {
+        } else {
             level = 5;
             text = "Max";
         }
